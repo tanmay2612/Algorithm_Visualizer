@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { useFavoritesStore } from '@/store/useFavoritesStore';
+import { useEffect, useState } from 'react';
 import { AlertCircle, CheckCircle2, FlaskConical, Play, Wand2, XCircle } from 'lucide-react';
 import type { AlgorithmDefinition } from '@/algorithms/shared/types';
 import { arraysEqual, computeSortedResult, SORTING_TEST_CASES } from '@/algorithms/shared/testCases';
@@ -26,19 +28,60 @@ interface RunResult {
  * replacing it — this panel only adds sample/edge cases with known
  * expected output and a Pass/Fail check, and a "Visualize" action
  * that hands a case's input to the same `onApply`-style callback
- * AlgorithmDetailPage already wires up for custom input. No
- * backend, no persisted test history — results live in component
- * state and reset on reload, which is all a portfolio demo needs.
+ * AlgorithmDetailPage already wires up for custom input.
  *
  * Only rendered for sorting algorithms (AlgorithmDetailPage decides
  * this), since "expected output" only has one unambiguous meaning
  * there — the fully sorted array — without needing per-algorithm
  * target values the way searching would.
  */
-export function TestCasePanel({ algorithm, onVisualize }: TestCasePanelProps) {
+export function TestCasePanel(props: TestCasePanelProps) {
+  const [params] = useSearchParams();
+  const { user, cases } = useFavoritesStore();
+  const selected = cases.find(item => item.id === params.get('case') && item.algorithm === props.algorithm.id);
+  return <CaseEditor key={[user?.uid, props.algorithm.id, selected?.id].join(':')} {...props} selected={selected} />;
+}
+
+function CaseEditor({ algorithm, onVisualize, selected }: TestCasePanelProps & {
+  selected?: { name: string; input: string; expected: string };
+}) {
+  const { user, saveCase } = useFavoritesStore();
+  const [name, setName] = useState(selected?.name ?? '');
+  const [status, setStatus] = useState('');
+  const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    if (selected?.input) document.getElementById('custom-case')?.scrollIntoView({ block: 'center' });
+  }, [selected?.input]);
+
+  async function saveCustom() {
+    const input = parseCustomArrayInput(customInput);
+    if (input.error || !input.values) {
+      setCustomError(input.error || 'Enter an array.');
+      return;
+    }
+    const expected = customExpected.trim() ? parseCustomArrayInput(customExpected) : null;
+    if (expected && (expected.error || !expected.values)) {
+      setCustomError(expected.error || 'Check your expected output.');
+      return;
+    }
+    setSaving(true);
+    setStatus('');
+    setCustomError(null);
+    try {
+      await saveCase({
+        algorithm: algorithm.id,
+        name: name.trim() || algorithm.name + ' · ' + input.values.length + ' values',
+        input: input.values.join(', '),
+        expected: (expected?.values ?? [...input.values].sort((a, b) => a - b)).join(', '),
+      });
+      setStatus('Saved to your library.');
+    } catch {
+      setCustomError('Unable to save. Check your connection and try again.');
+    } finally { setSaving(false); }
+  }
   const [results, setResults] = useState<Record<string, RunResult>>({});
-  const [customInput, setCustomInput] = useState('');
-  const [customExpected, setCustomExpected] = useState('');
+  const [customInput, setCustomInput] = useState(selected?.input ?? '');
+  const [customExpected, setCustomExpected] = useState(selected?.expected ?? '');
   const [customError, setCustomError] = useState<string | null>(null);
   const [customResult, setCustomResult] = useState<RunResult | null>(null);
 
@@ -150,7 +193,7 @@ export function TestCasePanel({ algorithm, onVisualize }: TestCasePanelProps) {
         })}
       </div>
 
-      <div className="flex flex-col gap-1.5 border-t border-border pt-2.5">
+      <div id="custom-case" className="flex flex-col gap-1.5 border-t border-border pt-2.5">
         <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
           <Wand2 className="size-3.5" />
           Custom case
@@ -159,7 +202,7 @@ export function TestCasePanel({ algorithm, onVisualize }: TestCasePanelProps) {
           <Input
             value={customInput}
             onChange={(e) => {
-              setCustomInput(e.target.value);
+              setCustomInput(e.target.value); setStatus(''); setCustomResult(null);
               if (customError) setCustomError(null);
             }}
             placeholder="Input: 3,1,2"
@@ -171,19 +214,31 @@ export function TestCasePanel({ algorithm, onVisualize }: TestCasePanelProps) {
           />
           <Input
             value={customExpected}
-            onChange={(e) => setCustomExpected(e.target.value)}
+            onChange={(e) => { setCustomExpected(e.target.value); setStatus(''); setCustomResult(null); setCustomError(null); }}
             placeholder="Expected (optional): 1,2,3"
             aria-label="Custom test case expected output"
             className="text-xs"
           />
         </div>
+        {user ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <Input className="max-w-xs text-xs" aria-label="Case name" placeholder="Case name (optional)"
+              maxLength={60} value={name} onChange={e => { setName(e.target.value); setStatus(''); }} />
+            <Button size="sm" variant="outline" disabled={saving || !!status} onClick={saveCustom}>
+              {saving ? 'Saving…' : selected ? 'Save a copy' : 'Save case'}
+            </Button>
+            {status && <Link role="status" className="text-xs text-accent" to="/favorites">{status}</Link>}
+          </div>
+        ) : (
+          <Link className="text-xs text-accent hover:underline" to="/login">Log in to save test cases</Link>
+        )}
         {customError && (
           <p className="flex items-center gap-1.5 text-xs text-destructive">
             <AlertCircle className="size-3.5 shrink-0" />
             {customError}
           </p>
         )}
-        <div className="flex gap-1.5">
+        <div className="flex flex-wrap gap-1.5">
           <Button variant="outline" size="sm" className="h-7 px-2 text-xs" onClick={runCustomCase}>
             <Play className="size-3.5" />
             Run
