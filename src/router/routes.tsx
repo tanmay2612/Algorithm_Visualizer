@@ -44,6 +44,7 @@ export const router = createBrowserRouter([
       { path: 'compare', element: withSuspense(ComparePage) },
       { path: 'interview', element: withSuspense(InterviewProblemsPage) },
       { path: 'interview/:id', element: withSuspense(InterviewProblemDetailPage) },
+      { path: 'login', element: withSuspense(FavoritesPage) },
       { path: 'favorites', element: withSuspense(FavoritesPage) },
       { path: 'about', element: withSuspense(AboutPage) },
       { path: '*', element: withSuspense(NotFoundPage) },
