@@ -1,110 +1,95 @@
 # Algorithm Visualizer
 
-An interactive browser app for learning data structures and algorithms one step at a time. Follow a sort, search, graph traversal, or tree operation with synchronized pseudocode, variable values, and plain-English explanations. Use your own inputs, compare sorting algorithms side by side, or work through classic interview problems.
+[Open the visualizer](https://algorithmvisualizer-live.vercel.app/) · [Browse algorithms](https://algorithmvisualizer-live.vercel.app/algorithms) · [Compare sorts](https://algorithmvisualizer-live.vercel.app/compare) · [Interview practice](https://algorithmvisualizer-live.vercel.app/interview)
 
-Built as a final-year project with React and TypeScript.
+Trace 14 algorithms in the browser. Pause a run to see the current pseudocode line, inspect the values that changed, or step backward to revisit a decision.
 
-[Try the live demo](https://dsa-visualizer-six-rose.vercel.app/)
+## Try it with Bubble Sort
 
-## Features
+1. Open [Bubble Sort](https://algorithmvisualizer-live.vercel.app/algorithm/sorting/bubble-sort) and scroll to the test cases.
+2. Choose **Visualize** beside **Already sorted**. Step through the comparisons. The bars stay in place because no pair needs swapping.
+3. Repeat with **Reverse** and compare the number of steps. Use **Run** to check the output against the expected result without watching the whole trace.
 
-- **Step through an algorithm.** Play, pause, go forward or backward, reset, adjust playback speed, or drag the Execution Timeline to a specific step.
-- **See what changes at each step.** The visualization, pseudocode highlight, variable values, and explanation update together.
-- **Experiment with inputs.** Enter your own array or generate random, nearly sorted, reverse-sorted, or duplicate-heavy data.
-- **Check sorting edge cases.** Use **Run** in the Test Case Panel to compare the output with the expected result, or choose **Visualize** to follow the execution. Cases include sorted and reverse-sorted inputs, duplicates, and negative values.
-- **Compare sorting algorithms.** Run two or three supported sorts on the same input with shared playback controls and live comparison, swap, and step counts.
-- **Practice interview problems.** Read the problem statement and a worked example, then step through the solution with the same playback controls.
+For a side-by-side comparison, open **Compare** and run two or three supported sorts on the same input. The shared controls keep their timelines together.
 
-The app also supports favorites, keyboard shortcuts, dark mode, and mobile layouts. Route and visualization error boundaries isolate rendering failures.
-
-## Supported algorithms
+## Algorithm library
 
 | Category | Algorithms |
 | --- | --- |
-| Sorting | Bubble Sort, Selection Sort, Insertion Sort, Merge Sort, Quick Sort, Heap Sort |
-| Searching | Linear Search, Binary Search |
-| Graphs | Breadth-First Search (BFS), Depth-First Search (DFS), Dijkstra’s Algorithm |
-| Trees | BST Insert, BST Delete, In-Order Traversal |
+| [Sorting](https://algorithmvisualizer-live.vercel.app/algorithms/sorting) | Bubble Sort, Selection Sort, Insertion Sort, Merge Sort, Quick Sort, Heap Sort |
+| [Searching](https://algorithmvisualizer-live.vercel.app/algorithms/searching) | Linear Search, Binary Search |
+| [Graphs](https://algorithmvisualizer-live.vercel.app/algorithms/graphs) | Breadth-First Search, Depth-First Search, Dijkstra’s Algorithm |
+| [Trees](https://algorithmvisualizer-live.vercel.app/algorithms/trees) | BST Insert, BST Delete, In-Order Traversal |
 
-### Interview problems
+Interview practice includes Two Sum, Maximum Subarray (Kadane’s Algorithm), Valid Parentheses, and Best Time to Buy and Sell Stock.
 
-| Problem | Difficulty | Topics |
-| --- | --- | --- |
-| Two Sum | Beginner | Array, Hash Map |
-| Maximum Subarray (Kadane’s Algorithm) | Intermediate | Array, Dynamic Programming |
-| Valid Parentheses | Beginner | Stack, String |
-| Best Time to Buy and Sell Stock | Beginner | Array, Greedy, Dynamic Programming |
+## Playback
 
-## Screenshots
+| Key | Action |
+| --- | --- |
+| Space | Play or pause |
+| ← / → | Step backward or forward |
+| R | Return to the start |
+| End | Jump to the final step |
+| Esc | Pause |
 
-![Algorithm Visualizer screenshot 1](https://github.com/user-attachments/assets/3ed2bdf3-8df0-49a9-8609-6c1ce81e666a)
-![Algorithm Visualizer screenshot 2](https://github.com/user-attachments/assets/769f1b94-d415-4bcc-bcdc-77103aa1e38c)
+Use the speed selector to slow down a run or drag the timeline to a specific step. For array algorithms, try custom values or presets such as nearly sorted and duplicate-heavy inputs.
+
+## Run locally
+
+Use Node.js 22.12+ and npm.
+
+```sh
+git clone https://github.com/tanmay2612/Algorithm_Visualizer.git
+cd Algorithm_Visualizer
+npm ci
+npm run dev
+```
+
+Open the URL printed by Vite, usually [localhost:5173](http://localhost:5173).
+
+| Command | Purpose |
+| --- | --- |
+| `npm run test` | Run the Vitest suite once |
+| `npm run test:watch` | Rerun tests during development |
+| `npm run lint` | Check the source with ESLint |
+| `npm run typecheck` | Check TypeScript types |
+| `npm run build` | Type-check and build the site into `dist/` |
+| `npm run preview` | Serve the production build locally |
+
+On Vercel, use `npm run build` and publish `dist/`. The rewrite in [vercel.json](./vercel.json) sends requests for client-side routes to the app so a shared algorithm link works on a fresh visit.
+
+## How playback works
+
+Each algorithm is a TypeScript generator that yields steps. The engine caches those steps, and an adapter turns the trace up to the current position into an array, graph, or tree scene. Rewinding moves the playback position without requiring each algorithm to implement undo.
+
+| Source | Responsibility |
+| --- | --- |
+| [Algorithms](./src/algorithms) | Generators, pseudocode and complexity metadata |
+| [Playback engine](./src/engine/AlgorithmEngine.ts) | Step history, timing and timeline jumps |
+| [Adapters](./src/engine/adapters) | Convert algorithm steps into renderable scenes |
+| [Visualizations](./src/components/visualization) | Render arrays, graphs and trees |
+| [Pages](./src/pages) | Library, comparison and interview views |
+
+The app uses React 19, TypeScript, Vite, React Router, Tailwind CSS, Framer Motion and Zustand.
 
 <details>
-<summary>View five more screenshots</summary>
+<summary>Earlier interface screenshots</summary>
+
+![Algorithm Visualizer screenshot 1](https://github.com/user-attachments/assets/3ed2bdf3-8df0-49a9-8609-6c1ce81e666a)
+
+![Algorithm Visualizer screenshot 2](https://github.com/user-attachments/assets/769f1b94-d415-4bcc-bcdc-77103aa1e38c)
 
 ![Algorithm Visualizer screenshot 3](https://github.com/user-attachments/assets/4a56b5f4-6e87-4b7d-8c73-bc43fff62ec2)
+
 ![Algorithm Visualizer screenshot 4](https://github.com/user-attachments/assets/2fa4eda4-3151-4d73-97d1-7c353ca1394a)
+
 ![Algorithm Visualizer screenshot 5](https://github.com/user-attachments/assets/1f5e0806-3776-4be1-ab0b-ae4ba21950c9)
+
 ![Algorithm Visualizer screenshot 6](https://github.com/user-attachments/assets/6e3c3519-9168-4343-854f-a31779a9533b)
+
 ![Algorithm Visualizer screenshot 7](https://github.com/user-attachments/assets/8165b5ef-06fb-4270-a116-437f5a15202c)
 
 </details>
 
-## Run locally
-
-```bash
-git clone https://github.com/tanmay2612/DSA-Visualizer.git
-cd DSA-Visualizer
-npm install
-npm run dev
-```
-
-Open [http://localhost:5173](http://localhost:5173).
-
-| Command | Purpose |
-| --- | --- |
-| `npm run build` | Type-check and build the static site into `dist/` |
-| `npm run preview` | Serve the production build locally |
-| `npm run test` | Run the Vitest suite |
-| `npm run lint` | Run ESLint |
-| `npm run typecheck` | Check TypeScript types without emitting files |
-
-For Vercel deployment, use `npm run build` as the build command and `dist` as the output directory.
-
-## Architecture
-
-Each algorithm’s `run()` generator yields plain-data `AlgorithmStep` objects. The engine caches those steps and manages playback, including backward stepping and timeline jumps. Adapters turn the steps into scenes for arrays, graphs, and trees, so each visualization can use the same engine.
-
-```mermaid
-flowchart TD
-    A["Algorithm registry"] --> B["Trace generator"]
-    B --> C["Playback engine"]
-    C --> D["Visualization adapters"]
-    D --> E["Array canvas"]
-    D --> F["Graph canvas"]
-    D --> G["Tree canvas"]
-```
-
-| Path | Responsibility |
-| --- | --- |
-| `src/algorithms/` | Definitions, complexity metadata, pseudocode, and trace generators |
-| `src/algorithms/interview/` | Interview problem statements, worked examples, and solution traces |
-| `src/engine/AlgorithmEngine.ts` | Cached steps, playback state, and `jumpToStep` |
-| `src/engine/adapters/` | Scene state derived from algorithm steps |
-| `src/components/visualization/` | Array, graph, and tree rendering |
-| `src/pages/` | Algorithm library, comparison view, and interview problem pages |
-
-## Tech stack
-
-React 19, TypeScript in strict mode, Vite 7, Tailwind CSS v4, React Router v7 with lazy-loaded routes, Framer Motion, and Zustand for persisted theme and favorites. The UI uses Radix primitives, a shadcn/ui-style component layer, and Lucide React icons. Tests use Vitest and Testing Library.
-
-## Testing
-
-The documented suite contains **181 tests across 10 files**. It covers playback and timeline boundaries, all six sorting and both searching algorithms, BST insert and delete invariants, array visualization state, custom input parsing, interview examples, test case evaluation, and identical inputs across comparison lanes.
-
-## Future improvements
-
-- Add Move Zeroes and Longest Common Prefix to Interview Problem Mode.
-- Adapt the comparison timeline for the recursive traces of Merge Sort and Quick Sort.
-- Give Valid Parentheses a stack visualization that shows pushes and pops.
+Built by [Tanmay Manjrekar](https://github.com/tanmay2612).
