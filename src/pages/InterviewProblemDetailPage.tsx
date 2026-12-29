@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertCircle, Play, Sparkles } from 'lucide-react';
+import { AlertCircle, Play } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import { twoSum, maximumSubarray, validParentheses, bestTimeToBuySellStock } from '@/algorithms/interview';
 import type { InterviewProblemDefinition } from '@/algorithms/interview/types';
@@ -214,6 +214,56 @@ function InterviewProblemDetail({ id, problem }: InterviewProblemDetailProps) {
         </div>
       </div>
 
+      <div className="flex flex-col gap-4">
+        <ControlPanel
+          isPlaying={progress.isPlaying}
+          isFinished={progress.isFinished}
+          canStepBackward={progress.currentIndex > -1}
+          speed={speed}
+          onPlay={handlePlay}
+          onPause={pause}
+          onStepForward={stepForward}
+          onStepBackward={stepBackward}
+          onReset={reset}
+          onJumpToEnd={handleJumpToEnd}
+          onSpeedChange={setSpeed}
+          onRandomize={() => {
+            const generated = problem.generateRandomInput(DEFAULT_SIZE);
+            initialize(problem as AlgorithmDefinition<unknown>, generated);
+            if (id === 'two-sum') {
+              const twoSumValue = generated as TwoSumInput;
+              setArrayText(twoSumValue.array.join(', '));
+              setTargetText(String(twoSumValue.target));
+            } else if (id === 'valid-parentheses') {
+              setStringText(generated as string);
+            } else {
+              setArrayText((generated as number[]).join(', '));
+            }
+          }}
+        />
+        <TimelineSlider
+          currentIndex={progress.currentIndex}
+          totalSteps={progress.totalSteps}
+          onJumpToStep={jumpToStep}
+        />
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[2fr_1fr]">
+        <div className="flex flex-col gap-4">
+          <ErrorBoundary variant="inline" label="visualization">
+            <ArrayCanvas scene={scene} />
+          </ErrorBoundary>
+          <StepInfoPanel step={currentStep} algorithmName={problem.name} />
+        </div>
+
+        <PseudocodeViewer
+          pseudocode={problem.pseudocode}
+          activeLine={
+            currentStep && problem.pseudocodeLineMap ? problem.pseudocodeLineMap[currentStep.type] : null
+          }
+        />
+      </div>
+
       <div className="rounded-lg border border-border bg-card p-3 text-sm">
         <p className="font-medium text-foreground">Example</p>
         <p className="mt-1 font-mono text-xs text-muted-foreground">Input: {problem.example.input}</p>
@@ -226,7 +276,6 @@ function InterviewProblemDetail({ id, problem }: InterviewProblemDetailProps) {
       {id === 'two-sum' && (
         <div className="flex flex-col gap-2 rounded-lg border border-border bg-card p-3">
           <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-            <Sparkles className="size-3.5" />
             Custom input
           </span>
           <div className="flex flex-col gap-2 sm:flex-row">
@@ -250,7 +299,6 @@ function InterviewProblemDetail({ id, problem }: InterviewProblemDetailProps) {
       {id === 'valid-parentheses' && (
         <div className="flex flex-col gap-2 rounded-lg border border-border bg-card p-3">
           <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-            <Sparkles className="size-3.5" />
             Custom input
           </span>
           <Input
@@ -290,63 +338,14 @@ function InterviewProblemDetail({ id, problem }: InterviewProblemDetailProps) {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[2fr_1fr]">
-        <div className="flex flex-col gap-4">
-          <ErrorBoundary variant="inline" label="visualization">
-            <ArrayCanvas scene={scene} />
-          </ErrorBoundary>
-          <StepInfoPanel step={currentStep} algorithmName={problem.name} />
-        </div>
-
-        <PseudocodeViewer
-          pseudocode={problem.pseudocode}
-          activeLine={
-            currentStep && problem.pseudocodeLineMap ? problem.pseudocodeLineMap[currentStep.type] : null
-          }
-        />
-      </div>
-
-      <div className="flex flex-col gap-4">
-        <ControlPanel
-          isPlaying={progress.isPlaying}
-          isFinished={progress.isFinished}
-          canStepBackward={progress.currentIndex > -1}
-          speed={speed}
-          onPlay={handlePlay}
-          onPause={pause}
-          onStepForward={stepForward}
-          onStepBackward={stepBackward}
-          onReset={reset}
-          onJumpToEnd={handleJumpToEnd}
-          onSpeedChange={setSpeed}
-          onRandomize={() => {
-            const generated = problem.generateRandomInput(DEFAULT_SIZE);
-            initialize(problem as AlgorithmDefinition<unknown>, generated);
-            if (id === 'two-sum') {
-              const twoSumValue = generated as TwoSumInput;
-              setArrayText(twoSumValue.array.join(', '));
-              setTargetText(String(twoSumValue.target));
-            } else if (id === 'valid-parentheses') {
-              setStringText(generated as string);
-            } else {
-              setArrayText((generated as number[]).join(', '));
-            }
-          }}
-        />
-        <TimelineSlider
-          currentIndex={progress.currentIndex}
-          totalSteps={progress.totalSteps}
-          onJumpToStep={jumpToStep}
-        />
-        <StatsPanel
-          currentIndex={progress.currentIndex}
-          totalSteps={progress.totalSteps}
-          isPlaying={progress.isPlaying}
-          isFinished={progress.isFinished}
-          speed={speed}
-          stepsUpToCurrent={stepsUpToCurrent}
-        />
-      </div>
+      <StatsPanel
+        currentIndex={progress.currentIndex}
+        totalSteps={progress.totalSteps}
+        isPlaying={progress.isPlaying}
+        isFinished={progress.isFinished}
+        speed={speed}
+        stepsUpToCurrent={stepsUpToCurrent}
+      />
     </PageContainer>
   );
 }
