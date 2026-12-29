@@ -7,17 +7,15 @@ import { ROUTES } from '@/constants/routes';
 import { useFavoritesStore } from '@/store/useFavoritesStore';
 
 export function Login({ onEnter }: { onEnter?: (destination: string) => void }) {
-  const { authenticate, ready, sessionUser, resume } = useFavoritesStore();
+  const { authenticate, ready } = useFavoritesStore();
   const navigate = useNavigate();
-  const [resuming, setResuming] = useState(false);
-  const [switching, setSwitching] = useState(false);
   const [mode, setMode] = useState<'login' | 'register' | 'reset'>('login');
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState('');
   const title = { login: 'Log in', register: 'Create account', reset: 'Reset password' }[mode];
 
   const guest = (
-    <button type="button" disabled={pending || resuming} className="hover:underline"
+    <button type="button" disabled={pending} className="hover:underline"
       onClick={() => {
         if (onEnter) onEnter(ROUTES.algorithms);
         else void navigate(ROUTES.algorithms);
@@ -26,43 +24,7 @@ export function Login({ onEnter }: { onEnter?: (destination: string) => void }) 
     </button>
   );
 
-  if (!ready || (sessionUser && !switching && !pending)) {
-    return (
-      <PageContainer className="py-12 sm:py-20">
-        <div className="mx-auto max-w-sm space-y-4">
-          <h1 className="text-3xl font-semibold tracking-tight">Log in</h1>
-          {!ready || !sessionUser ? (
-            <p role="status">Checking for a saved session…</p>
-          ) : (
-            <>
-              <Button disabled={resuming} className="h-auto w-full whitespace-normal break-all" onClick={async () => {
-                setResuming(true);
-                try {
-                  await resume(sessionUser.uid);
-                  onEnter?.(ROUTES.home);
-                } catch {
-                  setMessage('Session changed. Please choose an account again.');
-                } finally {
-                  setResuming(false);
-                }
-              }}>
-                Continue as {sessionUser.email || 'saved account'}
-              </Button>
-              <Button disabled={resuming} variant="outline" className="w-full" onClick={() => {
-                setSwitching(true);
-                setMessage('');
-              }}>Switch account</Button>
-              <p className="text-sm text-muted-foreground">
-                Guest mode keeps your account signed in but uses only this browser’s guest favorites.
-              </p>
-            </>
-          )}
-          {message && <p role="alert">{message}</p>}
-          <div className="text-center text-sm text-muted-foreground">{guest}</div>
-        </div>
-      </PageContainer>
-    );
-  }
+  if (!ready) return <PageContainer className="py-12 sm:py-20"><p role="status">Loading...</p><div className="mt-8 text-center text-sm text-muted-foreground">{guest}</div></PageContainer>;
 
   return (
     <PageContainer className="py-12 sm:py-20">
@@ -106,13 +68,6 @@ export function Login({ onEnter }: { onEnter?: (destination: string) => void }) 
           </button>
           {mode === 'login' && <button disabled={pending} onClick={() => { setMode('reset'); setMessage(''); }}>Forgot password?</button>}
         </div>
-        {switching && sessionUser && (
-          <button className="mt-5 text-sm text-accent" disabled={pending} onClick={() => {
-            setMode('login');
-            setMessage('');
-            setSwitching(false);
-          }}>Back to saved account</button>
-        )}
         <div className="mt-8 text-center text-sm text-muted-foreground">{guest}</div>
       </div>
     </PageContainer>

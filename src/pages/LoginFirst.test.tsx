@@ -189,7 +189,7 @@ afterEach(() => {
 describe("entry and in-app navigation", () => {
   it("offers guest entry while restoring, keeps Home reachable, and gates a fresh mount again", async () => {
     const { router, unmount } = mount();
-    await screen.findByText(/Checking for a saved session/);
+    await screen.findByText("Loading...");
     expect(screen.queryByText("Home content")).not.toBeInTheDocument();
     guest();
     await screen.findByText("Browse content");
@@ -206,25 +206,34 @@ describe("entry and in-app navigation", () => {
     unmount();
     router.dispose();
     mount();
-    await screen.findByRole("button", { name: "Continue as " + alice.email });
+    await screen.findByLabelText("Email");
+    expect(
+      screen.queryByRole("button", { name: "Continue as " + alice.email }),
+    ).not.toBeInTheDocument();
     expect(screen.queryByText("Home content")).not.toBeInTheDocument();
   });
 
-  it("does not sign in again when the restored identity is explicitly accepted", async () => {
+  it("requires credentials before activating a restored identity", async () => {
     publish(alice);
     const { router } = mount("/login");
-    const resume = await screen.findByRole("button", {
-      name: "Continue as " + alice.email,
-    });
+    await screen.findByLabelText("Email");
     expect(database.onValue).not.toHaveBeenCalled();
-    fireEvent.click(resume);
+    auth.signInWithEmailAndPassword.mockImplementationOnce(async () => {
+      firebase.publish(alice);
+      return { user: alice };
+    });
+    submit(alice.email);
     await screen.findByText("Home content");
     expect(
       screen.queryByRole("heading", { name: "My library" }),
     ).not.toBeInTheDocument();
     await act(() => router.navigate("/favorites"));
     await screen.findByRole("heading", { name: "My library" });
-    expect(auth.signInWithEmailAndPassword).not.toHaveBeenCalled();
+    expect(auth.signInWithEmailAndPassword).toHaveBeenCalledWith(
+      firebase.account,
+      alice.email,
+      "example-only",
+    );
     expect(database.onValue).toHaveBeenCalledWith(
       "users/a",
       expect.any(Function),
@@ -235,10 +244,13 @@ describe("entry and in-app navigation", () => {
     expect(listeners[0].stop).toHaveBeenCalledOnce();
   });
 
-  it("offers an identifiable action even when the restored provider returns no email", async () => {
+  it("requires credentials even when the restored identity has no email", async () => {
     publish({ uid: alice.uid, email: null });
     mount();
-    await screen.findByRole("button", { name: "Continue as saved account" });
+    await screen.findByLabelText("Email");
+    expect(
+      screen.queryByRole("button", { name: "Continue as saved account" }),
+    ).not.toBeInTheDocument();
     expect(database.onValue).not.toHaveBeenCalled();
   });
 
@@ -274,21 +286,18 @@ describe("entry and in-app navigation", () => {
     expect(state().user).toEqual(alice);
   });
 
-  it("keeps the saved account on failed switch and only subscribes to the successful replacement", async () => {
+  it("does not activate on failed login and subscribes only after successful login", async () => {
     publish(alice);
     mount();
-    fireEvent.click(
-      await screen.findByRole("button", { name: "Switch account" }),
-    );
+    await screen.findByLabelText("Email");
     auth.signInWithEmailAndPassword.mockRejectedValueOnce({
       code: "auth/invalid-credential",
     });
     submit(bob.email);
     await screen.findByText("Check your email and password.");
-    fireEvent.click(button("Back to saved account"));
-    expect(button("Continue as " + alice.email)).toBeInTheDocument();
+    expect(state().user).toBeNull();
+    expect(database.onValue).not.toHaveBeenCalled();
     expect(auth.signOut).not.toHaveBeenCalled();
-    fireEvent.click(button("Switch account"));
     auth.signInWithEmailAndPassword.mockImplementationOnce(async () => {
       firebase.publish(bob);
       return { user: bob };
@@ -323,7 +332,7 @@ describe("guest isolation and saved links", () => {
   it("uses local stars and blocks cloud writes even with an authenticated Firebase client", async () => {
     publish(alice);
     const { router } = mount("/login");
-    await screen.findByRole("button", { name: "Switch account" });
+    await screen.findByLabelText("Email");
     guest();
     await screen.findByText("Browse content");
     act(() => state().toggleFavorite(bubbleSort.id));
@@ -340,7 +349,12 @@ describe("guest isolation and saved links", () => {
     await act(async () => {
       await router.navigate("/login");
     });
-    fireEvent.click(button("Continue as " + bob.email));
+    await screen.findByLabelText("Email");
+    auth.signInWithEmailAndPassword.mockImplementationOnce(async () => {
+      firebase.publish(bob);
+      return { user: bob };
+    });
+    submit(bob.email);
     await screen.findByText("Home content");
     expect(state().favoriteIds).toEqual([]);
     publish(null);
@@ -349,7 +363,7 @@ describe("guest isolation and saved links", () => {
 
   it("keeps the requested URL but shows a blank custom case for a guest", async () => {
     const { router } = mount(deepLink);
-    await screen.findByText(/Checking for a saved session/);
+    await screen.findByText("Loading...");
     guest();
     publish(alice);
     expect(await screen.findByLabelText("Custom test case input")).toHaveValue(
@@ -363,12 +377,15 @@ describe("guest isolation and saved links", () => {
     });
   });
 
-  it("opens Home on resume and loads a saved case after navigation", async () => {
+  it("opens Home on login and loads a saved case after navigation", async () => {
     publish(alice);
     const { router } = mount(deepLink);
-    fireEvent.click(
-      await screen.findByRole("button", { name: "Continue as " + alice.email }),
-    );
+    await screen.findByLabelText("Email");
+    auth.signInWithEmailAndPassword.mockImplementationOnce(async () => {
+      firebase.publish(alice);
+      return { user: alice };
+    });
+    submit(alice.email);
     await screen.findByText("Home content");
     await act(() => router.navigate(deepLink));
     expect(await screen.findByLabelText("Custom test case input")).toHaveValue(
