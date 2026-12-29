@@ -1,11 +1,13 @@
-import { lazy, Suspense, useState } from 'react';
-import { Outlet, useMatch, useNavigate } from 'react-router-dom';
-import { ROUTES } from '@/constants/routes';
-import { Footer, MobileDrawer, Navbar, Sidebar } from '@/components/layout';
-import { ErrorBoundary } from '@/components/common';
-import { PageLoader } from '@/components/common/PageLoader';
+import { lazy, Suspense, useState } from "react";
+import { Outlet, useMatch, useNavigate } from "react-router-dom";
+import { ROUTES } from "@/constants/routes";
+import { Footer, MobileDrawer, Navbar, Sidebar } from "@/components/layout";
+import { ErrorBoundary } from "@/components/common";
+import { PageLoader } from "@/components/common/PageLoader";
 
-const Login = lazy(() => import('@/pages/FavoritesPage').then(({ Login }) => ({ default: Login })));
+const Login = lazy(() =>
+  import("@/pages/FavoritesPage").then(({ Login }) => ({ default: Login })),
+);
 
 /**
  * Shell rendered once at the router root (see router/routes.tsx).
@@ -25,14 +27,15 @@ export function RootLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [entered, setEntered] = useState(false);
   const home = useMatch(ROUTES.home);
-  const login = useMatch('/login');
+  const login = useMatch("/login");
   const navigate = useNavigate();
 
   // The layout survives client-side navigation, but resets on a new document.
   if (!entered) {
     const enter = (destination: string) => {
-      // Leave deep links, including saved-case queries and anchors, intact.
-      if (home || login) void navigate(destination, { replace: true });
+      // Preserve guest deep links; account entry opens Home.
+      if (home || login || destination === ROUTES.home)
+        void navigate(destination, { replace: true });
       setEntered(true);
     };
 
@@ -55,7 +58,13 @@ export function RootLayout() {
       <div className="flex flex-1">
         <Sidebar />
         <main className="min-w-0 flex-1">
-          <ErrorBoundary key={typeof window !== 'undefined' ? window.location.pathname : undefined}>
+          <ErrorBoundary
+            key={
+              typeof window !== "undefined"
+                ? window.location.pathname
+                : undefined
+            }
+          >
             <Outlet />
           </ErrorBoundary>
         </main>

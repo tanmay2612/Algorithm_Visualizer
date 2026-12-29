@@ -39,7 +39,7 @@ export function Login({ onEnter }: { onEnter?: (destination: string) => void }) 
                 setResuming(true);
                 try {
                   await resume(sessionUser.uid);
-                  onEnter?.(ROUTES.favorites);
+                  onEnter?.(ROUTES.home);
                 } catch {
                   setMessage('Session changed. Please choose an account again.');
                 } finally {
@@ -79,7 +79,7 @@ export function Login({ onEnter }: { onEnter?: (destination: string) => void }) 
           try {
             await authenticate(String(form.get('email')).trim(), String(form.get('password') ?? ''), mode);
             if (mode === 'reset') setMessage('If this account exists, check your inbox for a reset link.');
-            else onEnter?.(ROUTES.favorites);
+            else onEnter?.(ROUTES.home);
           } catch (error) {
             const code = (error as { code?: string }).code;
             setMessage(code === 'auth/email-already-in-use' ? 'Email already registered. Try logging in.' :
@@ -123,7 +123,7 @@ export default function FavoritesPage() {
   const { user, cases, favoriteIds, logout, removeCase } = useFavoritesStore();
   const login = useMatch('/login');
   const [error, setError] = useState('');
-  if (login) return user ? <Navigate replace to={ROUTES.favorites} /> : <Login />;
+  if (login) return user ? <Navigate replace to={ROUTES.home} /> : <Login />;
   const favorites = favoriteIds.map(id => getAlgorithmById(id)).filter(a => a !== undefined);
 
   return (

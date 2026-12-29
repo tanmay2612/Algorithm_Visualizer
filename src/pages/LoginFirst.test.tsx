@@ -212,12 +212,17 @@ describe("entry and in-app navigation", () => {
 
   it("does not sign in again when the restored identity is explicitly accepted", async () => {
     publish(alice);
-    mount("/login");
+    const { router } = mount("/login");
     const resume = await screen.findByRole("button", {
       name: "Continue as " + alice.email,
     });
     expect(database.onValue).not.toHaveBeenCalled();
     fireEvent.click(resume);
+    await screen.findByText("Home content");
+    expect(
+      screen.queryByRole("heading", { name: "My library" }),
+    ).not.toBeInTheDocument();
+    await act(() => router.navigate("/favorites"));
     await screen.findByRole("heading", { name: "My library" });
     expect(auth.signInWithEmailAndPassword).not.toHaveBeenCalled();
     expect(database.onValue).toHaveBeenCalledWith(
@@ -265,7 +270,7 @@ describe("entry and in-app navigation", () => {
       return { user: alice };
     });
     submit(alice.email, "Create account");
-    await screen.findByText("My library");
+    await screen.findByText("Home content");
     expect(state().user).toEqual(alice);
   });
 
@@ -289,7 +294,7 @@ describe("entry and in-app navigation", () => {
       return { user: bob };
     });
     submit(bob.email);
-    await screen.findByText("My library");
+    await screen.findByText("Home content");
     expect(state().user).toEqual(bob);
     expect(database.onValue).toHaveBeenCalledOnce();
     expect(database.onValue.mock.calls[0][0]).toBe("users/b");
@@ -297,7 +302,7 @@ describe("entry and in-app navigation", () => {
 });
 
 describe("guest isolation and saved links", () => {
-  it("returns to a deep link after a new login instead of replacing it with Favorites", async () => {
+  it("opens Home after a new login from a deep link", async () => {
     publish(null);
     const { router } = mount(deepLink);
     await screen.findByLabelText("Email");
@@ -306,9 +311,12 @@ describe("guest isolation and saved links", () => {
       return { user: alice };
     });
     submit(alice.email);
-    await screen.findByLabelText("Custom test case input");
-    const { pathname, search, hash } = router.state.location;
-    expect(pathname + search + hash).toBe(deepLink);
+    await screen.findByText("Home content");
+    expect(
+      router.state.location.pathname +
+        router.state.location.search +
+        router.state.location.hash,
+    ).toBe("/");
     expect(state().user).toEqual(alice);
   });
 
@@ -333,7 +341,7 @@ describe("guest isolation and saved links", () => {
       await router.navigate("/login");
     });
     fireEvent.click(button("Continue as " + bob.email));
-    await screen.findByText("My library");
+    await screen.findByText("Home content");
     expect(state().favoriteIds).toEqual([]);
     publish(null);
     expect(state().favoriteIds).toEqual([bubbleSort.id]);
@@ -355,12 +363,14 @@ describe("guest isolation and saved links", () => {
     });
   });
 
-  it("keeps the path, query and fragment through resume and waits for the matching snapshot", async () => {
+  it("opens Home on resume and loads a saved case after navigation", async () => {
     publish(alice);
     const { router } = mount(deepLink);
     fireEvent.click(
       await screen.findByRole("button", { name: "Continue as " + alice.email }),
     );
+    await screen.findByText("Home content");
+    await act(() => router.navigate(deepLink));
     expect(await screen.findByLabelText("Custom test case input")).toHaveValue(
       "",
     );
@@ -482,4 +492,26 @@ describe("Firebase observer interleavings", () => {
     expect(auth.signOut).not.toHaveBeenCalled();
     expect(firebase.account.currentUser).toBe(bob);
   });
+});
+it("opens Home when a guest logs in from Favorites", async () => {
+  publish(null);
+  const { router } = mount();
+  await screen.findByRole("button", { name: "Continue as guest" });
+  guest();
+  await screen.findByText("Browse content");
+  await act(() => router.navigate("/favorites"));
+  await screen.findByRole("heading", { name: "Favorites" });
+  fireEvent.click(screen.getByRole("link", { name: "Log in" }));
+  await screen.findByLabelText("Email");
+  auth.signInWithEmailAndPassword.mockImplementationOnce(async () => {
+    firebase.publish(alice);
+    return { user: alice };
+  });
+  submit(alice.email);
+  await screen.findByText("Home content");
+  expect(
+    screen.queryByRole("heading", { name: "My library" }),
+  ).not.toBeInTheDocument();
+  await act(() => router.navigate("/favorites"));
+  await screen.findByRole("heading", { name: "My library" });
 });
