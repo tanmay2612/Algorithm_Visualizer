@@ -1,3 +1,4 @@
+import { useFavoritesStore } from '@/store/useFavoritesStore';
 import { Code2, Menu, Moon, Sun, Workflow } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import { Button } from '@/components/ui';
@@ -12,6 +13,7 @@ interface NavbarProps {
 }
 
 export function Navbar({ onMobileMenuToggle }: NavbarProps) {
+  const { user, ready, error } = useFavoritesStore();
   const theme = useSettingsStore((state) => state.theme);
   const toggleTheme = useSettingsStore((state) => state.toggleTheme);
 
@@ -30,8 +32,8 @@ export function Navbar({ onMobileMenuToggle }: NavbarProps) {
 
         <NavLink to={ROUTES.home} className="flex items-center gap-2 font-semibold">
           <Workflow className="size-5 text-accent" />
-          <span className="hidden sm:inline">Algorithm Visualizer</span>
-          <span className="sm:hidden">AV</span>
+          <span className="hidden xl:inline">Algorithm Visualizer</span>
+          <span className="xl:hidden">AV</span>
         </NavLink>
 
         <nav className="ml-4 hidden items-center gap-1 lg:flex">
@@ -53,13 +55,16 @@ export function Navbar({ onMobileMenuToggle }: NavbarProps) {
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
-          <SearchBar containerClassName="hidden w-56 md:block" />
+          <SearchBar containerClassName="hidden w-44 xl:block" />
 
           <Button variant="ghost" size="icon" onClick={toggleTheme} aria-label="Toggle theme">
             {theme === 'dark' ? <Sun className="size-4" /> : <Moon className="size-4" />}
           </Button>
 
-          <Button variant="ghost" size="icon" asChild>
+          <Button variant="outline" size="sm" asChild>
+            <NavLink to={user ? '/favorites' : '/login'}>{!ready ? '…' : user ? 'Account' : 'Log in'}</NavLink>
+          </Button>
+          <Button variant="ghost" size="icon" className="hidden sm:inline-flex" asChild>
             <a
               href={GITHUB_URL}
               target="_blank"
@@ -71,6 +76,7 @@ export function Navbar({ onMobileMenuToggle }: NavbarProps) {
           </Button>
         </div>
       </div>
+      {error && <p role="alert" className="px-4 pb-2 text-center text-sm text-destructive">{error}</p>}
     </header>
   );
 }
