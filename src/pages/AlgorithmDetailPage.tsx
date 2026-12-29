@@ -190,7 +190,7 @@ export default function AlgorithmDetailPage() {
     );
 
   return (
-    <PageContainer className="flex flex-col gap-6">
+    <PageContainer className="flex flex-col gap-4">
       <Breadcrumb
         items={[
           { label: 'Home', path: ROUTES.home },
@@ -204,11 +204,7 @@ export default function AlgorithmDetailPage() {
       />
 
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <SectionHeading
-          eyebrow={algorithm.category}
-          title={algorithm.name}
-          description="Step through the algorithm using the controls below or the keyboard — space to play/pause, arrow keys to step, R to jump to start, End to jump to end, Esc to pause."
-        />
+        <SectionHeading title={algorithm.name} />
         <div className="flex items-center gap-2">
           <Button
             variant="outline"
@@ -224,28 +220,27 @@ export default function AlgorithmDetailPage() {
           <Badge variant="mono">space: {algorithm.complexity.space}</Badge>
         </div>
       </div>
-
-      {algorithm.category === 'searching' ? (
-        <SearchInputControls
-          requiresSortedArray={algorithm.id === 'binary-search'}
-          onApply={handleApplySearchInput}
+      <div className="flex flex-col gap-4">
+        <ControlPanel
+          isPlaying={progress.isPlaying}
+          isFinished={progress.isFinished}
+          canStepBackward={progress.currentIndex > -1}
+          speed={speed}
+          onPlay={handlePlay}
+          onPause={pause}
+          onStepForward={stepForward}
+          onStepBackward={stepBackward}
+          onReset={reset}
+          onJumpToEnd={handleJumpToEnd}
+          onSpeedChange={setSpeed}
+          onRandomize={() => randomizeInput(defaultSize)}
         />
-      ) : (
-        algorithm.visualizationType === 'array' && (
-          <ArrayInputControls
-            size={Array.isArray(input) ? input.length : defaultSize}
-            onApply={handleApplyArrayInput}
-          />
-        )
-      )}
-
-      {algorithm.category === 'sorting' && (
-        <TestCasePanel
-          algorithm={algorithm as AlgorithmDefinition<number[]>}
-          onVisualize={handleApplyArrayInput}
+        <TimelineSlider
+          currentIndex={progress.currentIndex}
+          totalSteps={progress.totalSteps}
+          onJumpToStep={jumpToStep}
         />
-      )}
-
+      </div>
       <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
         <div className="flex flex-col gap-4">
           <AnimatePresence mode="wait">
@@ -274,36 +269,37 @@ export default function AlgorithmDetailPage() {
           }
         />
       </div>
+      {algorithm.category === 'searching' ? (
+        <SearchInputControls
+          requiresSortedArray={algorithm.id === 'binary-search'}
+          onApply={handleApplySearchInput}
+        />
+      ) : (
+        algorithm.visualizationType === 'array' && (
+          <ArrayInputControls
+            size={Array.isArray(input) ? input.length : defaultSize}
+            onApply={handleApplyArrayInput}
+          />
+        )
+      )}
+      <StatsPanel
+        currentIndex={progress.currentIndex}
+        totalSteps={progress.totalSteps}
+        isPlaying={progress.isPlaying}
+        isFinished={progress.isFinished}
+        speed={speed}
+        stepsUpToCurrent={stepsUpToCurrent}
+      />
+      <p className="text-sm text-muted-foreground">
+        Space to play or pause · ← and → to step · R to reset · End to finish · Esc to pause
+      </p>
+      {algorithm.category === 'sorting' && (
+        <TestCasePanel
+          algorithm={algorithm as AlgorithmDefinition<number[]>}
+          onVisualize={handleApplyArrayInput}
+        />
+      )}
 
-      <div className="flex flex-col gap-4">
-        <ControlPanel
-          isPlaying={progress.isPlaying}
-          isFinished={progress.isFinished}
-          canStepBackward={progress.currentIndex > -1}
-          speed={speed}
-          onPlay={handlePlay}
-          onPause={pause}
-          onStepForward={stepForward}
-          onStepBackward={stepBackward}
-          onReset={reset}
-          onJumpToEnd={handleJumpToEnd}
-          onSpeedChange={setSpeed}
-          onRandomize={() => randomizeInput(defaultSize)}
-        />
-        <TimelineSlider
-          currentIndex={progress.currentIndex}
-          totalSteps={progress.totalSteps}
-          onJumpToStep={jumpToStep}
-        />
-        <StatsPanel
-          currentIndex={progress.currentIndex}
-          totalSteps={progress.totalSteps}
-          isPlaying={progress.isPlaying}
-          isFinished={progress.isFinished}
-          speed={speed}
-          stepsUpToCurrent={stepsUpToCurrent}
-        />
-      </div>
     </PageContainer>
   );
 }
