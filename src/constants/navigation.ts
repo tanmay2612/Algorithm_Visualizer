@@ -10,4 +10,4 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'About', path: ROUTES.about },
 ];
 
-export const GITHUB_URL = 'https://github.com';
+export const GITHUB_URL = 'https://github.com/tanmay2612/Algorithm_Visualizer';
