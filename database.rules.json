@@ -1,0 +1,36 @@
+{
+  "rules": {
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "favorites": {
+          "$algorithm": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.val() === true && $algorithm.length <= 80"
+          }
+        },
+        "cases": {
+          "$case": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.hasChildren(['name','algorithm','input','expected'])",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length <= 60"
+            },
+            "algorithm": {
+              ".validate": "newData.isString() && newData.val().length <= 80"
+            },
+            "input": {
+              ".validate": "newData.isString() && newData.val().length <= 2048"
+            },
+            "expected": {
+              ".validate": "newData.isString() && newData.val().length <= 2048"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    }
+  }
+}
