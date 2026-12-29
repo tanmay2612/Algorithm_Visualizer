@@ -1,7 +1,7 @@
 import { ArrowRight, BarChart3, Boxes, GitBranch, Network } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { GradientBlobBackground, HeroVisualization, PageContainer } from '@/components/common';
+import { HeroVisualization, PageContainer } from '@/components/common';
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle } from '@/components/ui';
 import { ROUTES } from '@/constants/routes';
 import { SIDEBAR_CATEGORIES } from '@/constants/algorithmMeta';
@@ -40,8 +40,15 @@ export default function HomePage() {
   return (
     <>
       {/* Hero */}
-      <div className="relative">
-        <GradientBlobBackground />
+      <div className="relative isolate dark:bg-linear-to-br dark:from-zinc-900 dark:via-zinc-800 dark:to-zinc-900">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10 text-black/[0.035] dark:text-white/[0.01]"
+          style={{
+            backgroundImage: 'radial-gradient(currentColor 1px, transparent 1px)',
+            backgroundSize: '20px 20px',
+          }}
+        />
         <PageContainer className="flex flex-col items-center gap-10 py-20 text-center sm:py-28">
           <motion.div
             initial="hidden"
@@ -176,15 +183,7 @@ export default function HomePage() {
 
       {/* CTA */}
       <PageContainer className="border-t border-border py-20">
-        <div className="relative flex flex-col items-center gap-5 overflow-hidden rounded-xl border border-border bg-surface px-6 py-12 text-center">
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 -z-10 opacity-[0.07]"
-            style={{
-              background:
-                'radial-gradient(circle at 50% 0%, var(--color-accent-500), transparent 60%)',
-            }}
-          />
+        <div className="flex flex-col items-center gap-5 rounded-xl border border-border bg-surface px-6 py-12 text-center">
           <GitBranch className="size-8 text-accent" />
           <h2 className="max-w-md text-2xl font-semibold tracking-tight text-foreground">
             Curious how it's built under the hood?
