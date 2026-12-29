@@ -27,9 +27,8 @@ export default function InterviewProblemsPage() {
       <Breadcrumb items={[{ label: 'Home', path: ROUTES.home }, { label: 'Interview Prep' }]} />
 
       <SectionHeading
-        eyebrow="interview prep"
         title="Interview Problems"
-        description="Classic coding-interview questions, worked step by step with the same playback engine used across the rest of this project."
+        description="Choose a problem to trace its solution with a worked example."
       />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
