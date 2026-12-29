@@ -137,9 +137,8 @@ export default function ComparePage() {
       <Breadcrumb items={[{ label: 'Home', path: ROUTES.home }, { label: 'Compare' }]} />
 
       <SectionHeading
-        eyebrow="sorting"
         title="Compare Algorithms"
-        description="Run two or three sorting algorithms on the exact same array, side by side, with shared playback controls. Great for screenshots and explaining trade-offs in interviews."
+        description="Run two or three sorts on the same array and compare their step and swap counts."
       />
 
       <ArrayInputControls
