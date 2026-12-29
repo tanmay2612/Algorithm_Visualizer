@@ -1,8 +1,12 @@
 import { create } from 'zustand';
+import { sdk } from '@/store/firebaseSdk';
 
 type SavedCase = { name: string; algorithm: string; input: string; expected: string };
-type User = { uid: string; email: string };
+type User = { uid: string; email: string | null };
 interface FavoritesState {
+  // Firebase can restore an identity without this tab opting into its library.
+  sessionUser: User | null;
+  resume: (uid: string) => Promise<void>;
   user: User | null;
   ready: boolean;
   error: string;
@@ -35,23 +39,28 @@ const config = {
   messagingSenderId: "232052812416",
   appId: "1:232052812416:web:a6c65e29889a233c199465"
 };
-const sdk = (part: string) => import(/* @vite-ignore */ 'https://www.gstatic.com/firebasejs/13.5.1/firebase-' + part + '.js');
-
 async function connect() {
   const [app, auth, db] = await Promise.all([sdk('app'), sdk('auth'), sdk('database')]);
   const client = app.initializeApp(config);
   const account = auth.getAuth(client);
   const database = db.getDatabase(client);
   let unsubscribe: (() => void) | undefined;
-  auth.onAuthStateChanged(account, (user: User | null) => {
+  // resume creates a fresh object on each activation, even for the same UID.
+  // A callback can outlive unsubscribe or precede the next auth notification.
+  function isActive(user: User): boolean {
+    return useFavoritesStore.getState().user === user && account.currentUser?.uid === user.uid;
+  }
+
+  function activate(user: User | null) {
     unsubscribe?.();
+    unsubscribe = undefined;
     const update = useFavoritesStore.setState;
-    update({ user, ready: true, cases: [], favoriteIds: user ? [] : guestStars(), error: '' });
+    update({ user, sessionUser: user, ready: true, cases: [], favoriteIds: user ? [] : guestStars(), error: '' });
     if (!user) return;
     unsubscribe = db.onValue(db.ref(database, 'users/' + user.uid), (snapshot: {
       val: () => { favorites?: Record<string, boolean>; cases?: Record<string, SavedCase> } | null;
     }) => {
-      if (useFavoritesStore.getState().user?.uid !== user.uid) return;
+      if (!isActive(user)) return;
       const data = snapshot.val();
       update({
         favoriteIds: Object.keys(data?.favorites ?? {}),
@@ -59,10 +68,27 @@ async function connect() {
         error: '',
       });
     }, () => {
-      if (useFavoritesStore.getState().user?.uid === user.uid) update({ error: 'Could not sync your library. Please sign in again.' });
+      if (isActive(user)) update({ error: 'Could not sync your library. Please sign in again.' });
     });
+  }
+
+  auth.onAuthStateChanged(account, (identity: User | null) => {
+    if (identity?.uid !== account.currentUser?.uid) return;
+    const sessionUser = identity && { uid: identity.uid, email: identity.email };
+    const { user } = useFavoritesStore.getState();
+    if (user && user.uid !== sessionUser?.uid) {
+      // A sign-out or account change in another tab invalidates this library.
+      activate(null);
+    }
+    useFavoritesStore.setState({ sessionUser, ready: true });
   });
-  return { auth, account, db, database };
+
+  function resume(uid: string) {
+    const current = account.currentUser;
+    if (!current || current.uid !== uid) throw new Error('Session changed.');
+    activate({ uid, email: current.email });
+  }
+  return { auth, account, db, database, resume, isActive };
 }
 
 const connection = connect().catch(() => {
@@ -72,22 +98,30 @@ const connection = connect().catch(() => {
 
 export const useFavoritesStore = create<FavoritesState>((set, get) => {
   async function write(path: string, value: SavedCase | true | null) {
-    const uid = get().user?.uid;
+    const user = get().user;
     const client = await connection;
-    if (!uid || !client || client.account.currentUser?.uid !== uid) throw new Error('Sign in again.');
+    if (!user || !client || !client.isActive(user)) throw new Error('Sign in again.');
     const { database, db } = client;
-    const target = db.ref(database, 'users/' + uid + '/' + path);
+    const target = db.ref(database, 'users/' + user.uid + '/' + path);
     await db.set(path === 'cases' ? db.push(target) : target, value);
   }
 
   return {
-    ready: false, user: null, error: '', cases: [], favoriteIds: guestStars(),
+    ready: false, sessionUser: null, user: null, error: '', cases: [], favoriteIds: guestStars(),
+    resume: async uid => {
+      const client = await connection;
+      if (!client) throw new Error('Account service unavailable.');
+      client.resume(uid);
+    },
     isFavorite: id => get().favoriteIds.includes(id),
     toggleFavorite: id => {
       const { user, favoriteIds } = get();
       const remove = favoriteIds.includes(id);
       if (user) {
-        void write('favorites/' + id, remove ? null : true).catch(() => set({ error: 'Could not update favorite.' }));
+        void write('favorites/' + id, remove ? null : true).catch(async () => {
+          const client = await connection;
+          if (client?.isActive(user)) set({ error: 'Could not update favorite.' });
+        });
         return;
       }
       const ids = remove ? favoriteIds.filter(x => x !== id) : [...favoriteIds, id];
@@ -100,13 +134,20 @@ export const useFavoritesStore = create<FavoritesState>((set, get) => {
       const client = await connection;
       if (!client) throw new Error();
       const { auth, account } = client;
-      if (mode === 'reset') await auth.sendPasswordResetEmail(account, email);
-      else if (mode === 'register') await auth.createUserWithEmailAndPassword(account, email, password);
-      else await auth.signInWithEmailAndPassword(account, email, password);
+      if (mode === 'reset') {
+        await auth.sendPasswordResetEmail(account, email);
+        return;
+      }
+      const credential = mode === 'register'
+        ? await auth.createUserWithEmailAndPassword(account, email, password)
+        : await auth.signInWithEmailAndPassword(account, email, password);
+      client.resume(credential.user.uid);
     },
     logout: async () => {
+      const user = get().user;
       const client = await connection;
-      if (client) await client.auth.signOut(client.account);
+      if (!user || !client || !client.isActive(user)) throw new Error('Session changed.');
+      await client.auth.signOut(client.account);
     },
     saveCase: item => write('cases', item),
     removeCase: id => write('cases/' + id, null),

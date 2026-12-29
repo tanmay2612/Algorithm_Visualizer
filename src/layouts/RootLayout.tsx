@@ -1,7 +1,11 @@
-import { useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { lazy, Suspense, useState } from 'react';
+import { Outlet, useMatch, useNavigate } from 'react-router-dom';
+import { ROUTES } from '@/constants/routes';
 import { Footer, MobileDrawer, Navbar, Sidebar } from '@/components/layout';
 import { ErrorBoundary } from '@/components/common';
+import { PageLoader } from '@/components/common/PageLoader';
+
+const Login = lazy(() => import('@/pages/FavoritesPage').then(({ Login }) => ({ default: Login })));
 
 /**
  * Shell rendered once at the router root (see router/routes.tsx).
@@ -19,6 +23,29 @@ import { ErrorBoundary } from '@/components/common';
  */
 export function RootLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [entered, setEntered] = useState(false);
+  const home = useMatch(ROUTES.home);
+  const login = useMatch('/login');
+  const navigate = useNavigate();
+
+  // The layout survives client-side navigation, but resets on a new document.
+  if (!entered) {
+    const enter = (destination: string) => {
+      // Leave deep links, including saved-case queries and anchors, intact.
+      if (home || login) void navigate(destination, { replace: true });
+      setEntered(true);
+    };
+
+    return (
+      <main className="min-h-screen">
+        <ErrorBoundary>
+          <Suspense fallback={<PageLoader />}>
+            <Login onEnter={enter} />
+          </Suspense>
+        </ErrorBoundary>
+      </main>
+    );
+  }
 
   return (
     <div className="flex min-h-screen flex-col">
