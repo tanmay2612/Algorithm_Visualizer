@@ -4,6 +4,14 @@
 
 Trace 14 algorithms in the browser. Pause a run to see the current pseudocode line, inspect the values that changed, or step backward to revisit a decision.
 
+## Personal library
+
+[Log in or create an account](https://algorithmvisualizer-live.vercel.app/login) with an email and password. Use **Forgot password?** to request a reset link. Browsing, playback and guest stars are available without an account. Guest stars stay in the current browser and are separate from your account.
+
+- Star an algorithm to add it to **Favorites**. Sign in with the same account on another device to see the same library.
+- On a sorting page, enter a custom input, optionally add an expected output and name, then choose **Save case**. A blank expected output uses the sorted input.
+- In **My library**, choose **Open case** to run or visualize a saved example. Edit the input and choose **Save a copy** to keep both versions. **Delete** removes the saved case across devices.
+
 ## Try it with Bubble Sort
 
 1. Open [Bubble Sort](https://algorithmvisualizer-live.vercel.app/algorithm/sorting/bubble-sort) and scroll to the test cases.
@@ -58,6 +66,12 @@ Open the URL printed by Vite, usually [localhost:5173](http://localhost:5173).
 | `npm run preview` | Serve the production build locally |
 
 On Vercel, use `npm run build` and publish `dist/`. The rewrite in [vercel.json](./vercel.json) sends requests for client-side routes to the app so a shared algorithm link works on a fresh visit.
+
+## Firebase setup for a separate deployment
+
+The account store loads the Firebase web SDK from Google's CDN. The hosted app uses Firebase Authentication and Realtime Database. For a fork, create your own Firebase project, enable Email/Password sign-in, create a locked Realtime Database, then register your web app. Replace the public client configuration in [useFavoritesStore.ts](./src/store/useFavoritesStore.ts) with your project's web configuration. Keep service-account credentials out of the browser.
+
+Publish [database.rules.json](./database.rules.json) under Realtime Database → Rules. The app subscribes to the signed-in user's own record under `users/{uid}`. Stars are stored under `favorites/{algorithmId}` and sorting examples under `cases/{caseId}`. The rules deny anonymous access and cross-account reads and writes. Deploying the frontend does not publish database rules.
 
 ## How playback works
 
