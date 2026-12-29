@@ -290,7 +290,7 @@ function InterviewProblemDetail({ id, problem }: InterviewProblemDetailProps) {
         </div>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[2fr_1fr]">
         <div className="flex flex-col gap-4">
           <ErrorBoundary variant="inline" label="visualization">
             <ArrayCanvas scene={scene} />
