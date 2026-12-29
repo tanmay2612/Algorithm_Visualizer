@@ -40,10 +40,10 @@ export default function HomePage() {
   return (
     <>
       {/* Hero */}
-      <div className="relative isolate dark:bg-linear-to-br dark:from-zinc-900 dark:via-zinc-800 dark:to-zinc-900">
+      <div className="relative isolate [html.dark_&]:bg-linear-to-br [html.dark_&]:from-zinc-900 [html.dark_&]:via-zinc-800 [html.dark_&]:to-zinc-900">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 text-black/[0.035] dark:text-white/[0.01]"
+          className="pointer-events-none absolute inset-0 -z-10 text-black/[0.035] [html.dark_&]:text-white/[0.01]"
           style={{
             backgroundImage: 'radial-gradient(currentColor 1px, transparent 1px)',
             backgroundSize: '20px 20px',
