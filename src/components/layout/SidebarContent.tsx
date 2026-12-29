@@ -1,5 +1,4 @@
 import { NavLink } from 'react-router-dom';
-import { Badge } from '@/components/ui';
 import { SIDEBAR_CATEGORIES } from '@/constants/algorithmMeta';
 import { ROUTES } from '@/constants/routes';
 import { cn } from '@/lib/cn';
@@ -18,6 +17,7 @@ export function SidebarContent({ onNavigate }: SidebarContentProps) {
   return (
     <div className="flex flex-col gap-1 p-3">
       <NavLink
+        end
         to={ROUTES.algorithms}
         onClick={onNavigate}
         className={({ isActive }) =>
@@ -36,7 +36,7 @@ export function SidebarContent({ onNavigate }: SidebarContentProps) {
         Categories
       </p>
 
-      {SIDEBAR_CATEGORIES.map(({ label, path, icon: Icon, isAvailable }) => (
+      {SIDEBAR_CATEGORIES.filter((item) => item.isAvailable).map(({ label, path, icon: Icon }) => (
         <NavLink
           key={path}
           to={path}
@@ -54,11 +54,6 @@ export function SidebarContent({ onNavigate }: SidebarContentProps) {
             <Icon className="size-4" />
             {label}
           </span>
-          {!isAvailable && (
-            <Badge variant="muted" className="text-[10px]">
-              Soon
-            </Badge>
-          )}
         </NavLink>
       ))}
     </div>
