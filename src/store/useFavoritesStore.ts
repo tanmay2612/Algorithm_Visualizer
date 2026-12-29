@@ -31,7 +31,7 @@ function guestStars(): string[] {
 }
 
 const config = {
-  apiKey: "AIzaSyDMyOKJn3UkYd43zGRrU3fcjANniJLafag",
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain: "algorithm-visualizer-300d8.firebaseapp.com",
   databaseURL: "https://algorithm-visualizer-300d8-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "algorithm-visualizer-300d8",
