@@ -30,8 +30,8 @@ export function Navbar({ onMobileMenuToggle }: NavbarProps) {
 
         <NavLink to={ROUTES.home} className="flex items-center gap-2 font-semibold">
           <Workflow className="size-5 text-accent" />
-          <span className="hidden sm:inline">Visual Algorithm Explorer</span>
-          <span className="sm:hidden">VAE</span>
+          <span className="hidden sm:inline">Algorithm Visualizer</span>
+          <span className="sm:hidden">AV</span>
         </NavLink>
 
         <nav className="ml-4 hidden items-center gap-1 lg:flex">
