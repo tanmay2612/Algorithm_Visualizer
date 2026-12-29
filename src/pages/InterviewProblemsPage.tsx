@@ -1,4 +1,4 @@
-import { ArrowRight, BriefcaseBusiness } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { interviewProblems } from '@/algorithms/interview';
 import { Badge, Card, CardContent, CardHeader, CardTitle } from '@/components/ui';
@@ -60,14 +60,6 @@ export default function InterviewProblemsPage() {
             </Card>
           </Link>
         ))}
-      </div>
-
-      <div className="flex items-start gap-2 rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">
-        <BriefcaseBusiness className="mt-0.5 size-4 shrink-0" />
-        <span>
-          More problems (Move Zeroes, Longest Common Prefix) are planned but not yet implemented
-          — see the README&apos;s Future Improvements section.
-        </span>
       </div>
     </PageContainer>
   );
