@@ -1,62 +1,41 @@
-import { Layers, Sparkles, Zap } from 'lucide-react';
-import { Breadcrumb, PageContainer, SectionHeading } from '@/components/common';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui';
+import { Link } from 'react-router-dom';
+import { PageContainer } from '@/components/common';
 import { ROUTES } from '@/constants/routes';
-
-const PRINCIPLES = [
-  {
-    icon: Layers,
-    title: 'One engine, every algorithm',
-    description:
-      'Every visualization runs through the same step-based engine, so sorting, searching, graph, and tree algorithms all share one playback model instead of being rebuilt per algorithm.',
-  },
-  {
-    icon: Zap,
-    title: 'Logic separate from rendering',
-    description:
-      'Algorithm implementations are plain TypeScript with no UI dependencies. The canvas only ever knows what to draw, never why.',
-  },
-  {
-    icon: Sparkles,
-    title: 'Built to be read, not just run',
-    description:
-      'Pseudocode, complexity, and real source code sit next to every visualization, because seeing an algorithm work only helps if you can connect it back to the code.',
-  },
-];
+import { GITHUB_URL } from '@/constants/navigation';
 
 export default function AboutPage() {
   return (
-    <PageContainer className="flex flex-col gap-10">
-      <Breadcrumb items={[{ label: 'Home', path: ROUTES.home }, { label: 'About' }]} />
-
-      <SectionHeading
-        eyebrow="About"
-        title="Why this project exists"
-        description="Visual Algorithm Explorer is a browser-based tool for understanding data structures and algorithms by watching them run, one step at a time, instead of only reading about them."
-      />
-
-      <div className="grid gap-4 sm:grid-cols-3">
-        {PRINCIPLES.map(({ icon: Icon, title, description }) => (
-          <Card key={title}>
-            <CardHeader>
-              <Icon className="mb-2 size-5 text-accent" />
-              <CardTitle className="text-base">{title}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground">{description}</p>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
-      <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-6">
-        <h3 className="font-semibold text-foreground">Status</h3>
-        <p className="text-sm text-muted-foreground">
-          The project is being built in phases: foundation and navigation first, then the
-          visualization engine, then the algorithm library itself, category by category. Routes for
-          algorithms that don't exist yet will say so plainly rather than pretending to be finished.
+    <PageContainer className="py-10">
+      <article className="mx-auto max-w-2xl space-y-6 leading-relaxed text-muted-foreground">
+        <h1 className="text-3xl font-semibold tracking-tight text-foreground">About Algorithm Visualizer</h1>
+        <p>
+          I’m Tanmay Manjrekar, a computer science student at Medi-Caps University, Indore.
+          I built this project to make it easier to trace an algorithm by hand and check
+          what happens at each step.
         </p>
-      </div>
+        <h2 className="text-xl font-semibold text-foreground">Try a sorted array</h2>
+        <p>
+          Open <Link className="text-accent hover:underline" to={ROUTES.algorithmDetail('sorting', 'bubble-sort')}>Bubble Sort</Link>
+          {' '}and visualize the “Already sorted” test case. The bars stay still, but the
+          comparison count climbs. After one pass with no swaps, the algorithm can stop.
+          Try the reverse case and watch what changes.
+        </p>
+        <h2 className="text-xl font-semibold text-foreground">How stepping backward works</h2>
+        <p>
+          A swap is easy to animate. Going back one step gets trickier when a graph
+          traversal has already visited several nodes. I wanted the same controls to work
+          for both.
+        </p>
+        <p>
+          Each algorithm runs as a TypeScript generator and yields a sequence of steps.
+          The playback engine caches them. Moving the timeline changes which steps the
+          visualization reads, so each algorithm can describe what happens going forward
+          without implementing its own undo logic.
+        </p>
+        <a className="inline-block text-accent hover:underline" href={GITHUB_URL}>
+          View the source on GitHub
+        </a>
+      </article>
     </PageContainer>
   );
 }
