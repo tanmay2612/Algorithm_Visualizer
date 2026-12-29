@@ -201,7 +201,7 @@ function InterviewProblemDetail({ id, problem }: InterviewProblemDetailProps) {
       />
 
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <SectionHeading eyebrow="interview problem" title={problem.name} description={problem.problemStatement} />
+        <SectionHeading title={problem.name} description={problem.problemStatement} />
         <div className="flex flex-wrap items-center gap-1.5">
           <Badge variant="outline">{DIFFICULTY_LABEL[problem.difficulty]}</Badge>
           {problem.topics.map((topic) => (
