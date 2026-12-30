@@ -1,6 +1,6 @@
 # Algorithm Visualizer
 
-[Open the visualizer](https://algorithmvisualizer-live.vercel.app/) · [Browse algorithms](https://algorithmvisualizer-live.vercel.app/algorithms) · [Compare sorts](https://algorithmvisualizer-live.vercel.app/compare) · [Interview practice](https://algorithmvisualizer-live.vercel.app/interview)
+[Live Demo](https://algorithmvisualizer-live.vercel.app/)
 
 Trace 14 algorithms in the browser. Pause a run to see the current pseudocode line, inspect the values that changed, or step backward to revisit a decision.
 
